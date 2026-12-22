@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeSprout — Learn to Code, Offline</title>
+<meta name="description" content="Self-contained beginner coding lessons in HTML, CSS, JavaScript and Python, plus a plain-English tech dictionary. Works offline.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌱</span>
+      <div>
+        <p class="brand-name">CodeSprout</p>
+        <p class="brand-sub">Learn by doing, offline</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Main sections">
+      <button class="nav-btn active" data-view="lessons" type="button">
+        <span class="nav-icon" aria-hidden="true">📘</span> Coding Lessons
+      </button>
+      <button class="nav-btn" data-view="dictionary" type="button">
+        <span class="nav-icon" aria-hidden="true">📖</span> Tech &amp; Coding Dictionary
+      </button>
+      <button class="nav-btn" data-view="settings" type="button">
+        <span class="nav-icon" aria-hidden="true">⚙️</span> AI Tutor Settings
+        <span class="nav-badge" id="keyBadge" hidden>Key saved</span>
+      </button>
+    </nav>
+
+    <div class="progress-box" aria-live="polite">
+      <div class="progress-head">
+        <span id="progressOwner">Your progress</span>
+        <strong id="progressText">0 / 36 lessons</strong>
+      </div>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="progress-note" id="progressNote">Tick “Mark Lesson Complete” inside any lesson to track your journey.</p>
+      <div class="progress-actions">
+        <button class="btn btn-ghost btn-small" id="exportProgressBtn" type="button">⬇ Export progress</button>
+        <button class="btn btn-ghost btn-small" id="importProgressBtn" type="button">⬆ Import</button>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden aria-label="Choose a CodeSprout progress JSON file to import">
+      </div>
+      <p class="progress-note">Export downloads a JSON backup of this profile's completed lessons and bookmarks — email it, USB it, or cloud-drive it to another computer, then Import there.</p>
+    </div>
+
+    <div class="profile-box" id="profileBox">
+      <!-- filled by app.js: signed-out card or signed-in greeting -->
+    </div>
+
+    <div class="sidebar-foot">
+      <p><strong>How this works</strong></p>
+      <p>Every lesson and definition lives in one local file, <code>data.js</code>. No tracking, no internet required.</p>
+      <button class="btn btn-ghost btn-small" id="themeToggle" type="button">🌙 Dark mode</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ============ LESSONS ============ -->
+    <section id="view-lessons" class="view">
+      <header class="page-head">
+        <h1>Coding Lessons</h1>
+        <p class="lede">Four tracks — HTML, CSS, JavaScript and Python — each organized into Beginner, Intermediate and Advanced levels. Read a little, then edit the real code and watch it run, right here in your browser.</p>
+      </header>
+
+      <div class="filter-row" role="group" aria-label="Filter by language">
+        <span class="filter-label">Language</span>
+        <div class="track-pills" id="trackPills">
+          <button class="pill active" data-lang="All" type="button">All languages</button>
+          <button class="pill" data-lang="HTML" type="button"><span class="dot dot-html"></span>HTML</button>
+          <button class="pill" data-lang="CSS" type="button"><span class="dot dot-css"></span>CSS</button>
+          <button class="pill" data-lang="JavaScript" type="button"><span class="dot dot-js"></span>JavaScript</button>
+          <button class="pill" data-lang="Python" type="button"><span class="dot dot-py"></span>Python</button>
+        </div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filter by level">
+        <span class="filter-label">Level</span>
+        <div class="track-pills" id="levelPills">
+          <button class="pill active" data-level="All" type="button">All levels</button>
+          <button class="pill" data-level="Beginner" type="button">🌱 Beginner</button>
+          <button class="pill" data-level="Intermediate" type="button">🌿 Intermediate</button>
+          <button class="pill" data-level="Advanced" type="button">🌳 Advanced</button>
+          <button class="pill" data-level="Completed" type="button">✓ Completed only</button>
+        </div>
+      </div>
+
+      <p class="result-count" id="lessonCount" aria-live="polite"></p>
+      <div id="lessonList" class="lesson-grid"></div>
+      <p id="lessonEmpty" class="empty-note" hidden>No lessons match those filters yet. Try clearing a filter — or mark a lesson complete and it will appear under “Completed only”.</p>
+
+      <article id="lessonDetail" class="lesson-detail" hidden>
+        <button class="btn btn-ghost btn-small" id="backToLessons" type="button">← All lessons</button>
+        <div id="lessonDetailBody"></div>
+      </article>
+    </section>
+
+    <!-- ============ DICTIONARY ============ -->
+    <section id="view-dictionary" class="view" hidden>
+      <header class="page-head">
+        <h1>Tech &amp; Coding Dictionary</h1>
+        <p class="lede">The words tutorials assume you already know — translated into plain English, with a real-world analogy and why it matters when you code. Star the terms you want to revisit.</p>
+      </header>
+
+      <!-- Single global AI explainer -->
+      <div class="card ai-explainer">
+        <h2>✨ Ask the AI Tutor to Explain Any Term or Concept</h2>
+        <p class="muted">Type any term — “cache”, “inheritance”, “how does DNS actually work?” — or tap a quick prompt. Replies come from your saved OpenRouter key (see AI Tutor Settings); without a key you'll get a friendly nudge there instead.</p>
+        <form id="aiExplainerForm" class="ai-form">
+          <label class="sr-only" for="aiExplainerInput">Term or concept to explain</label>
+          <input id="aiExplainerInput" type="text" placeholder="e.g. What is a closure? How is REST different from an API?" autocomplete="off" maxlength="300">
+          <button class="btn btn-primary" id="aiExplainerBtn" type="submit">Explain it</button>
+        </form>
+        <div class="quick-prompts" role="group" aria-label="Quick prompt styles">
+          <button class="pill" type="button" data-quick="Explain like I'm 10">Explain like I'm 10</button>
+          <button class="pill" type="button" data-quick="Give a coding example">Give a coding example</button>
+          <button class="pill" type="button" data-quick="Compare two terms">Compare two terms</button>
+        </div>
+        <div class="ai-result" id="aiExplainerResult" hidden></div>
+      </div>
+
+      <div class="dict-controls">
+        <label class="search-wrap">
+          <span class="sr-only">Search dictionary terms</span>
+          <input id="dictSearch" type="search" placeholder="Search terms — try “server”, “cache”, “recursion”…" autocomplete="off">
+        </label>
+
+        <nav class="az-bar" id="azBar" aria-label="Jump to terms by letter"></nav>
+
+        <div class="track-pills" id="dictCats" role="group" aria-label="Filter by category">
+          <button class="pill active" data-cat="All" type="button">All categories</button>
+          <button class="pill" data-cat="Web &amp; Internet" type="button">Web &amp; Internet</button>
+          <button class="pill" data-cat="Coding Concepts" type="button">Coding Concepts</button>
+          <button class="pill" data-cat="Software &amp; UI" type="button">Software &amp; UI</button>
+          <button class="pill" data-cat="Systems &amp; Hardware" type="button">Systems &amp; Hardware</button>
+          <button class="pill" data-cat="Developer Tools &amp; Data" type="button">Developer Tools &amp; Data</button>
+          <button class="pill" id="bookmarkFilter" data-cat="__bookmarked" type="button">⭐ Bookmarked only</button>
+        </div>
+      </div>
+
+      <p class="result-count" id="dictCount" aria-live="polite"></p>
+      <div id="dictGrid" class="dict-grid"></div>
+      <p id="dictEmpty" class="empty-note" hidden>No terms match that search. Try a shorter word, a different letter, or “All categories”. Bookmarks you star will appear under “Bookmarked only”.</p>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="view-settings" class="view" hidden>
+      <header class="page-head">
+        <h1>AI Tutor Settings</h1>
+        <p class="lede">Optional, and entirely under your control. Paste <em>your own</em> OpenRouter API key if you'd like the AI buttons — the lesson practice button and the dictionary explainer — to fetch fresh explanations and quizzes. Without a key, everything else works exactly the same.</p>
+      </header>
+
+      <div class="card settings-card">
+        <h2>Your OpenRouter key</h2>
+        <p class="muted">Stored only in this browser's <code>localStorage</code> on this device. It is never written into any file on this site, and it's only sent to OpenRouter when you press an AI button.</p>
+
+        <label class="field-label" for="apiKeyInput">OpenRouter API key</label>
+        <div class="key-row">
+          <input id="apiKeyInput" type="password" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false">
+          <button class="btn btn-ghost" id="toggleKeyVis" type="button">Show</button>
+        </div>
+
+        <label class="field-label" for="modelInput">Model ID</label>
+        <input id="modelInput" type="text" value="openrouter/free" spellcheck="false">
+        <p class="muted small">Defaults to <code>openrouter/free</code>. You can type any OpenRouter model ID, e.g. a specific free model like <code>meta-llama/llama-3.3-70b-instruct:free</code>.</p>
+
+        <p class="key-status" id="keyStatus" role="status"></p>
+
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="saveKey" type="button">Save key</button>
+          <button class="btn btn-danger" id="clearKey" type="button">Clear key</button>
+        </div>
+        <p class="muted small">Getting a key: create a free account at openrouter.ai, open Keys in your dashboard, and create one. You don't need to share it with anyone — paste it only here.</p>
+      </div>
+
+      <div class="card">
+        <h2>How the tutor buttons work</h2>
+        <ol class="plain-list">
+          <li>In a lesson, press <strong>Ask AI for a Practice Quiz or Extra Example</strong>; in the dictionary, use the <strong>AI Explainer</strong> bar at the top.</li>
+          <li>The site sends that topic (and nothing else personal) to <code>https://openrouter.ai/api/v1/chat/completions</code> using your saved key and chosen model, and asks for a reply in American English.</li>
+          <li>The reply appears right under the button. No key saved? You'll get a friendly nudge back to this page instead.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <p class="footer-name">🌱 CodeSprout</p>
+      <p>36 beginner-friendly lessons in HTML, CSS, JavaScript and Python, plus a 74-term plain-English dictionary — all in one offline file set. Edit <code>data.js</code> to grow the course.</p>
+    </div>
+    <nav class="footer-col" aria-label="Footer">
+      <p class="footer-head">Explore</p>
+      <button type="button" data-footer-view="lessons">Coding Lessons</button>
+      <button type="button" data-footer-view="dictionary">Tech &amp; Coding Dictionary</button>
+      <button type="button" data-footer-view="settings">AI Tutor Settings</button>
+    </nav>
+    <div class="footer-col">
+      <p class="footer-head">Good to know</p>
+      <p>Works fully offline · Your progress and bookmarks stay in this browser · AI features are optional and use your own OpenRouter key</p>
+      <p>Local profiles are stored only on this device — they are <strong>not</strong> synced accounts and their passwords are not securely encrypted, so please don't reuse a real password.</p>
+    </div>
+  </div>
+  <div class="footer-bar">
+    <span>© <span id="footerYear">2026</span> CodeSprout — learn by doing.</span>
+    <span>Built with HTML, CSS &amp; vanilla JavaScript.</span>
+  </div>
+</footer>
+
+<!-- Floating AI buddy -->
+<button class="buddy-fab" id="buddyFab" type="button" aria-expanded="false" aria-controls="buddyPanel" aria-label="Open Sprout, your AI study buddy">
+  <span class="buddy-face" aria-hidden="true">🌱</span>
+  <span class="buddy-name">Sprout</span>
+  <span class="buddy-dot" aria-hidden="true"></span>
+</button>
+
+<section class="buddy-panel" id="buddyPanel" hidden aria-label="Chat with Sprout, the AI study buddy">
+  <header class="buddy-head">
+    <div>
+      <p class="buddy-title">🌱 Sprout — your study buddy</p>
+      <p class="buddy-sub" id="buddyStatus">Ask me anything about coding. I explain simply, cheer loudly, and never make you feel silly for asking.</p>
+    </div>
+    <button class="btn btn-ghost btn-small" id="buddyClose" type="button" aria-label="Close chat">✕</button>
+  </header>
+  <div class="buddy-log" id="buddyLog" aria-live="polite"></div>
+  <div class="buddy-chips" role="group" aria-label="Suggested questions">
+    <button class="pill" type="button" data-buddy-q="Explain variables like I'm a complete beginner, with a tiny example.">What is a variable?</button>
+    <button class="pill" type="button" data-buddy-q="What's the difference between HTML, CSS and JavaScript?">HTML vs CSS vs JS?</button>
+    <button class="pill" type="button" data-buddy-q="Give me a 1-question quiz on loops in Python with the answer hidden at the end.">Quiz me on loops</button>
+    <button class="pill" type="button" data-buddy-q="I'm stuck on debugging. Give me a calm, step-by-step plan to find my bug.">I'm stuck — help me debug</button>
+  </div>
+  <form class="buddy-form" id="buddyForm">
+    <label class="sr-only" for="buddyInput">Ask Sprout a coding question</label>
+    <input id="buddyInput" type="text" placeholder="Ask Sprout anything…" autocomplete="off" maxlength="400">
+    <button class="btn btn-primary" id="buddySend" type="submit">Ask</button>
+  </form>
+  <p class="buddy-foot" id="buddyFoot">Uses your saved OpenRouter key. No key? I'll nudge you to Settings.</p>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
